@@ -2,42 +2,105 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-  <title>고인돌 1 — 웹 버전</title>
-  <link rel="stylesheet" href="js-dos/js-dos.css">
-  <style>
-    html, body { margin: 0; height: 100%; background: #111; color: #ddd;
-      font-family: "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
-    body { display: flex; flex-direction: column; }
-    header { padding: 8px 14px; display: flex; flex-wrap: wrap; gap: 6px 18px;
-      align-items: baseline; background: #1b1b1b; border-bottom: 1px solid #333; }
-    header h1 { margin: 0; font-size: 18px; color: #f0c674; }
-    header .keys { font-size: 13px; color: #aaa; }
-    kbd { background: #333; border: 1px solid #555; border-radius: 3px;
-      padding: 0 5px; font-size: 12px; color: #eee; }
-    #jsdos { flex: 1; min-height: 0; width: 100%; }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>고인돌 (Prehistorik)</title>
+  <meta name="theme-color" content="#010603">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="고인돌">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <link rel="stylesheet" href="vendor/emulators-ui/emulators-ui.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/p31.css">
 </head>
 <body>
-  <header>
-    <h1>고인돌 1</h1>
-    <span class="keys">
-      이동 <kbd>점프: ↑</kbd><kbd>좌: ←</kbd><kbd>우: →</kbd><kbd>아래: ↓</kbd> ·
-      공격 <kbd>Space</kbd> ·
-      화면을 한 번 클릭해야 키 입력이 들어갑니다
-    </span>
-  </header>
-  <div id="jsdos"></div>
+  <div id="app" class="app">
+    <!-- 상단 바 -->
+    <header class="topbar">
+      <div class="title"><span class="lbl">고인돌 · PREHISTORIK</span><span class="short">고인돌</span></div>
+      <div class="top-actions">
+        <button id="btn-save" class="tbtn" title="진행 상황을 브라우저에 저장">💾<span class="lbl"> 저장</span></button>
+        <button id="btn-kbd" class="tbtn" title="글자 입력용 키보드">⌨</button>
+        <button id="btn-sound" class="tbtn" title="소리 켜기/끄기">🔊</button>
+        <button id="btn-full" class="tbtn" title="전체 화면">⛶</button>
+        <button id="btn-menu" class="tbtn" title="메뉴">☰</button>
+      </div>
+    </header>
 
-  <script src="js-dos/js-dos.js"></script>
-  <script>
-    // js-dos 첫 실행 안내(영문 튜토리얼) 창이 게임 화면을 가리지 않도록 끔
-    try {
-      localStorage.setItem("emulators.ui.ui.tipsV2", "false");
-      localStorage.setItem("emulators.ui.ui.autolockTipsV2", "false");
-    } catch (e) {}
-    emulators.pathPrefix = "js-dos/";
-    Dos(document.getElementById("jsdos")).run("goindol1.jsdos");
-  </script>
+    <!-- 게임 + 컨트롤 -->
+    <main class="stage">
+      <section class="pad pad-left" aria-label="방향키">
+        <div class="dpad">
+          <button class="key up"    data-key="265">▲</button>
+          <button class="key left"  data-key="263">◀</button>
+          <button class="key right" data-key="262">▶</button>
+          <button class="key down"  data-key="264">▼</button>
+        </div>
+      </section>
+
+      <div class="screen-wrap">
+        <div id="dos" class="dos"></div>
+      </div>
+
+      <section class="pad pad-right" aria-label="버튼">
+        <div class="abtns">
+          <button class="key big ok"       data-key="265">점프<small>▲</small></button>
+          <button class="key big stretch"  data-key="32">공격<small>Space</small></button>
+          <button class="key small"        data-key="257">Enter</button>
+          <button class="key small"        data-key="256">Esc</button>
+          <button class="key small wide"   data-key="80">P<small>일시정지</small></button>
+        </div>
+      </section>
+    </main>
+
+    <!-- 시작 화면 -->
+    <div id="start" class="overlay">
+      <div class="card">
+        <img src="assets/icon-192.png" alt="" class="logo">
+        <h1>고인돌</h1>
+        <p class="sub">Prehistorik · Titus 1991 · DOS 원본 브라우저판</p>
+        <p id="save-info" class="save-info">저장된 진행 없음</p>
+        <button id="btn-start" class="primary">게임 시작</button>
+        <button id="btn-fresh" class="ghost hidden">저장 무시하고 처음부터</button>
+        <details class="help">
+          <summary>조작 방법</summary>
+          <ul>
+            <li>로고·타이틀·오프닝이 지나간 뒤 <b>Space</b>를 누르면 1레벨이 시작됩니다</li>
+            <li><b>◀ ▶</b> 이동 · <b>점프</b>(▲) · <b>▼</b> 숙이기 · <b>공격</b>(Space)으로 몽둥이를 휘두릅니다</li>
+            <li>여러 버튼을 동시에 누를 수 있습니다 (예: ▶ + 점프)</li>
+            <li>진행은 <b>15초마다 자동 저장</b>되고, 다음에 열면 자동으로 불러옵니다</li>
+          </ul>
+        </details>
+      </div>
+    </div>
+
+    <!-- 메뉴 -->
+    <div id="menu" class="overlay hidden">
+      <div class="card menu-card">
+        <h2>메뉴</h2>
+        <button id="m-export" class="ghost">⬇ 세이브 백업 내보내기</button>
+        <label class="ghost file-btn">⬆ 세이브 백업 가져오기
+          <input id="m-import" type="file" accept=".zip,.jsdos,application/zip">
+        </label>
+        <button id="m-keys" class="ghost">⌨ 컨트롤 숨기기/보이기</button>
+        <button id="m-reset" class="ghost danger">🗑 브라우저 저장 삭제</button>
+        <button id="m-reload" class="ghost">↻ 게임 재시작</button>
+        <p class="note">진행은 15초마다 이 기기·이 브라우저에 자동 저장됩니다. 다른 기기로 옮기려면 백업을 내보내서 가져오세요.</p>
+        <button id="m-close" class="primary">닫기</button>
+      </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+    <!-- 모바일 글자 입력용 숨은 입력창 -->
+    <input id="kbd-input" class="kbd-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text" enterkeyhint="done" aria-hidden="true">
+  </div>
+
+  <script src="vendor/emulators/emulators.js"></script>
+  <script src="vendor/emulators-ui/emulators-ui.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>
